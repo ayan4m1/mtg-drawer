@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
+import { Cell, Legend, Pie, PieChart } from 'recharts';
 import { Col, Container, ListGroup, Row } from 'react-bootstrap';
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import { CardTypes, DataPoint, DeckEntry, ManaColors } from '../types';
 import { manaHexColors, typeHexColors, typeMatches } from '../utils';
@@ -21,20 +21,48 @@ const renderInteriorLabel = ({
   percent
   //eslint-disable-next-line @typescript-eslint/no-explicit-any
 }: any) => {
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+  const radius =
+    percent > 0 && percent < 0.1
+      ? outerRadius + 25
+      : innerRadius + (outerRadius - innerRadius) * 0.6;
   const x = cx + radius * Math.cos(-(midAngle ?? 0) * RADIAN);
   const y = cy + radius * Math.sin(-(midAngle ?? 0) * RADIAN);
 
   return (percent ?? 0) > 0 ? (
     <text
+      alignmentBaseline="central"
       dominantBaseline="central"
-      fill={name === 'White' || name === 'Enchantment' ? 'black' : 'white'}
-      textAnchor={x > cx ? 'start' : 'end'}
+      fill={
+        (name === 'White' || name === 'Enchantment') && percent >= 0.1
+          ? 'black'
+          : 'white'
+      }
+      textAnchor="middle"
       x={x}
       y={y}
     >
       {`${((percent ?? 1) * 100).toFixed(0)}%`}
     </text>
+  ) : null;
+};
+
+const renderLabelLine = ({ cx, cy, outerRadius, midAngle, percent }) => {
+  const innerLineRadius = outerRadius;
+  const outerLineRadius = outerRadius + 10;
+
+  const x1 = cx + innerLineRadius * Math.cos(-(midAngle ?? 0) * RADIAN);
+  const y1 = cy + innerLineRadius * Math.sin(-(midAngle ?? 0) * RADIAN);
+  const x2 = cx + outerLineRadius * Math.cos(-(midAngle ?? 0) * RADIAN);
+  const y2 = cy + outerLineRadius * Math.sin(-(midAngle ?? 0) * RADIAN);
+
+  return percent > 0 && percent < 0.1 ? (
+    <polyline
+      cx={0}
+      cy={0}
+      points={`${x1},${y1} ${x2},${y2}`}
+      stroke="#ffffff"
+      strokeWidth={2}
+    />
   ) : null;
 };
 
@@ -111,56 +139,51 @@ export default function DrawStats({ hands }: IProps) {
           <Row className="g-0">
             <Col className="text-center me-1 offset-sm-1" sm={5} xs={12}>
               <h5>By Color</h5>
-              <ResponsiveContainer height={250} width="100%">
-                <PieChart height={250}>
-                  <Pie
-                    cx="50%"
-                    cy="50%"
-                    data={colorPieData}
-                    dataKey="value"
-                    isAnimationActive={false}
-                    label={renderInteriorLabel}
-                    labelLine={false}
-                    nameKey="name"
-                    outerRadius={100}
-                  >
-                    {colorPieData.map((entry) => (
-                      <Cell
-                        fill={manaHexColors[entry.name]}
-                        key={`cell-${entry.name}`}
-                        name={entry.name}
-                      />
-                    ))}
-                  </Pie>
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              <PieChart height={300} responsive width="100%">
+                <Pie
+                  cx="50%"
+                  cy="50%"
+                  data={colorPieData}
+                  dataKey="value"
+                  isAnimationActive={false}
+                  label={renderInteriorLabel}
+                  labelLine={false}
+                  outerRadius={100}
+                >
+                  {colorPieData.map((entry) => (
+                    <Cell
+                      fill={manaHexColors[entry.name]}
+                      key={`cell-${entry.name}`}
+                      name={entry.name}
+                    />
+                  ))}
+                </Pie>
+                <Legend />
+              </PieChart>
             </Col>
             <Col className="text-center ms-1" sm={5} xs={12}>
               <h5>By Type</h5>
-              <ResponsiveContainer height={250} width="100%">
-                <PieChart height={250}>
-                  <Pie
-                    cx="50%"
-                    cy="50%"
-                    data={typePieData}
-                    dataKey="value"
-                    isAnimationActive={false}
-                    label={renderInteriorLabel}
-                    labelLine={false}
-                    outerRadius={100}
-                  >
-                    {typePieData.map((entry) => (
-                      <Cell
-                        fill={typeHexColors[entry.name]}
-                        key={`cell-${entry.name}`}
-                        name={entry.name}
-                      />
-                    ))}
-                  </Pie>
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              <PieChart height={300} responsive width="100%">
+                <Pie
+                  cx="50%"
+                  cy="50%"
+                  data={typePieData}
+                  dataKey="value"
+                  isAnimationActive={false}
+                  label={renderInteriorLabel}
+                  labelLine={renderLabelLine}
+                  outerRadius={100}
+                >
+                  {typePieData.map((entry) => (
+                    <Cell
+                      fill={typeHexColors[entry.name]}
+                      key={`cell-${entry.name}`}
+                      name={entry.name}
+                    />
+                  ))}
+                </Pie>
+                <Legend />
+              </PieChart>
             </Col>
           </Row>
           <Row className="my-2">

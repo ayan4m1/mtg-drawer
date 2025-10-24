@@ -50,3 +50,8 @@ export enum DisplayModes {
   Images,
   List
 }
+
+export type DrawPageForm = {
+  deck: string;
+  drawCount: number;
+};
