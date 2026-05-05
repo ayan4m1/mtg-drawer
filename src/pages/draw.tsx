@@ -25,7 +25,7 @@ export function Component() {
   const [loading, setLoading] = useState(false);
   const [hands, setHands] = useState<DeckEntry[][]>([]);
   const [hideDeckList, setHideDeckList] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(null);
+  const [loadProgress, setLoadProgress] = useState<number>();
   const { errors, values, handleSubmit, handleChange, setFieldValue } =
     useFormik({
       initialValues: {
@@ -73,7 +73,7 @@ export function Component() {
 
           // reassemble card name from remaining chunks
           const name = names.reverse().join(' ');
-          let cardInfo: CardInfoResponse = null;
+          let cardInfo: CardInfoResponse | undefined;
 
           // fetch card info from cache or Scryfall API
           setLoadProgress((index++ / cards.length) * 1e2);
@@ -95,12 +95,13 @@ export function Component() {
             }
           }
 
-          const newCard = {
+          const newCard: DeckEntry = {
             name,
             set,
-            image: cardInfo?.image_uris?.png,
+            id: 'throwaway',
+            image: cardInfo?.image_uris?.png ?? '',
             color: cardInfo?.color_identity?.join?.('') ?? '',
-            type: cardInfo?.type_line
+            type: cardInfo?.type_line ?? 'Unknown'
           };
 
           for (let i = 0; i < count; i++) {
@@ -170,7 +171,7 @@ export function Component() {
                 <ProgressBar
                   animated
                   className="my-4"
-                  label={`${Math.round(loadProgress)}%`}
+                  label={`${Math.round(loadProgress ?? 0)}%`}
                   max={100}
                   min={0}
                   now={loadProgress}

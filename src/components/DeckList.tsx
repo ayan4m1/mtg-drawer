@@ -49,7 +49,7 @@ export default function DeckList({
       const reader = new FileReader();
 
       reader.onload = (readEvent) =>
-        onChange(readEvent.target.result as string);
+        onChange(readEvent.target?.result as string);
       reader.onerror = () => setDropError(true);
 
       reader.readAsText(file, 'utf-8');

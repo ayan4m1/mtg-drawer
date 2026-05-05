@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { ReactElement, useMemo } from 'react';
 import { Cell, Legend, Pie, PieChart } from 'recharts';
 import { Col, Container, ListGroup, Row } from 'react-bootstrap';
 
@@ -46,7 +46,17 @@ const renderInteriorLabel = ({
   ) : null;
 };
 
-const renderLabelLine = ({ cx, cy, outerRadius, midAngle, percent }) => {
+type LabelLineProps = {
+  cx: number;
+  cy: number;
+  outerRadius: number;
+  midAngle: number;
+  percent: number;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const renderLabelLine = (props: any): ReactElement<SVGElement> => {
+  const { cx, cy, outerRadius, midAngle, percent } = props as LabelLineProps;
   const innerLineRadius = outerRadius;
   const outerLineRadius = outerRadius + 10;
 
@@ -63,7 +73,9 @@ const renderLabelLine = ({ cx, cy, outerRadius, midAngle, percent }) => {
       stroke="#ffffff"
       strokeWidth={2}
     />
-  ) : null;
+  ) : (
+    <line />
+  );
 };
 
 export default function DrawStats({ hands }: IProps) {
@@ -74,7 +86,11 @@ export default function DrawStats({ hands }: IProps) {
     for (const hand of hands) {
       for (const card of hand) {
         for (const [value, key] of Object.entries(ManaColors)) {
-          if (!card.color.includes(ManaColors[value])) {
+          const color = Object.entries(ManaColors).find(
+            (col) => col[0] === value
+          );
+
+          if (!color || !card.color.includes(color[1])) {
             continue;
           }
 
@@ -82,7 +98,7 @@ export default function DrawStats({ hands }: IProps) {
             colorCount.set(key, 0);
           }
 
-          colorCount.set(key, colorCount.get(key) + 1);
+          colorCount.set(key, (colorCount.get(key) ?? 0) + 1);
         }
       }
     }
@@ -116,7 +132,7 @@ export default function DrawStats({ hands }: IProps) {
             typeCount.set(key, 0);
           }
 
-          typeCount.set(key, typeCount.get(key) + 1);
+          typeCount.set(key, (typeCount.get(key) ?? 0) + 1);
         }
       }
     }

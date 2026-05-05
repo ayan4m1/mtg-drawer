@@ -12,8 +12,8 @@ export type LinkButtonProps = ButtonProps &
 
 export default function LinkButton({
   href,
-  title = null,
-  icon = null,
+  title,
+  icon,
   ...props
 }: LinkButtonProps) {
   return (
@@ -25,7 +25,7 @@ export default function LinkButton({
       target="_blank"
       variant="info"
     >
-      {Boolean(icon) && <FontAwesomeIcon icon={icon} />} {title}
+      {Boolean(icon) && <FontAwesomeIcon icon={icon as IconProp} />} {title}
     </Button>
   );
 }

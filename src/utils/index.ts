@@ -12,7 +12,7 @@ export const bufferToImageString = (buffer: Uint8Array<ArrayBuffer>) => {
   return `data:image/png;base64,${btoa(binary)}`;
 };
 
-export const manaHexColors = {
+export const manaHexColors: Record<string, string> = {
   White: '#d0c39c',
   Black: '#2f2a1f',
   Red: '#9f1d16',
@@ -21,7 +21,7 @@ export const manaHexColors = {
   // Artifact: '#b3cad1'
 };
 
-export const typeHexColors = {
+export const typeHexColors: Record<string, string> = {
   Land: '#572e0a',
   Creature: '#4aa637',
   Spell: '#1732bb',
@@ -29,7 +29,7 @@ export const typeHexColors = {
   Enchantment: '#ffff00'
 };
 
-export const typeMatches = {
+export const typeMatches: Record<string, string[]> = {
   Land: ['Land'],
   Creature: ['Creature'],
   Spell: ['Sorcery', 'Instant'],

@@ -4,10 +4,11 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
     "jsx": "react-jsx",
-    "outDir": "./dist",
-    "target": "es6",
-    "baseUrl": "."
+    "rootDir": "./",
+    "outDir": "dist",
+    "target": "esnext"
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.png"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.png", "index.d.ts"]
 }

@@ -7,23 +7,27 @@ import Layout from './components/Layout';
 import SuspenseFallback from './components/SuspenseFallback';
 import ErrorBoundary from './components/ErrorBoundary';
 
-const root = createRoot(document.getElementById('root'));
-const router = createHashRouter([
-  {
-    path: '/',
-    element: <Layout />,
-    errorElement: <ErrorBoundary />,
-    children: [
-      {
-        index: true,
-        lazy: () => import(`./pages/draw`)
-      }
-    ]
-  }
-]);
+const rootElem = document.getElementById('root');
 
-root.render(
-  <Suspense fallback={<SuspenseFallback />}>
-    <RouterProvider router={router} />
-  </Suspense>
-);
+if (rootElem) {
+  const root = createRoot(rootElem);
+  const router = createHashRouter([
+    {
+      path: '/',
+      element: <Layout />,
+      errorElement: <ErrorBoundary />,
+      children: [
+        {
+          index: true,
+          lazy: () => import(`./pages/draw`)
+        }
+      ]
+    }
+  ]);
+
+  root.render(
+    <Suspense fallback={<SuspenseFallback />}>
+      <RouterProvider router={router} />
+    </Suspense>
+  );
+}
