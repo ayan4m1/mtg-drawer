@@ -1,0 +1,39 @@
+// Shims for the global color functions Dart Sass removed in 2.0.0.
+// Bootstrap 5.3 and Bootswatch still call them (bootstrap/scss/_functions.scss
+// uses red/green/blue in luminance() and opacity() in opaque(); bootswatch's
+// darkly/_variables.scss uses lighten/darken). Without these, Sass treats the
+// calls as plain CSS functions, which surfaces as e.g.
+// `Undefined operation "red(#00bc8c) > 0"` from color-contrast().
+// Must be imported before Bootstrap and any Bootswatch variables.
+// Drop this file once Bootstrap 6 (which uses sass:color directly) lands.
+
+@use "sass:color";
+@use "sass:math";
+
+/* stylelint-disable scss/no-global-function-names */
+
+@function red($color) {
+  @return math.round(color.channel($color, "red", $space: rgb));
+}
+
+@function green($color) {
+  @return math.round(color.channel($color, "green", $space: rgb));
+}
+
+@function blue($color) {
+  @return math.round(color.channel($color, "blue", $space: rgb));
+}
+
+@function opacity($color) {
+  @return color.channel($color, "alpha");
+}
+
+@function lighten($color, $amount) {
+  @return color.adjust($color, $lightness: $amount, $space: hsl);
+}
+
+@function darken($color, $amount) {
+  @return color.adjust($color, $lightness: - $amount, $space: hsl);
+}
+
+/* stylelint-enable scss/no-global-function-names */

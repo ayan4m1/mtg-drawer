@@ -1,3 +1,6 @@
+// Legacy color function shims - must come before Bootstrap/Bootswatch
+@import "./sass-legacy-colors";
+
 // Imported styles
 @import "~bootswatch/dist/darkly/variables";
 @import "~bootstrap/scss/bootstrap";
