@@ -1,31 +1,23 @@
 import pluralize from 'pluralize';
 import { sampleSize, uniqueId } from 'lodash';
 import { FormikErrors, useFormik } from 'formik';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  Button,
-  Card,
-  Col,
-  Container,
-  Form,
-  ProgressBar,
-  Row
-} from 'react-bootstrap';
+import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 
 import DeckList from '../components/DeckList';
 import MagicHand from '../components/MagicHand';
 import DrawStats from '../components/DrawStats';
-import { CardInfoResponse, DeckEntry, DrawPageForm } from '../types';
+import { CardIdentifier, DeckEntry, DrawPageForm } from '../types';
+import { cardKey, fetchCards } from '../utils/scryfall';
+import { parseDeckList } from '../utils/deck';
 import { getPageTitle } from '../utils';
 
 export function Component() {
-  const cardInfoMap = useRef<Map<string, CardInfoResponse>>(new Map());
   const [loading, setLoading] = useState(false);
   const [hands, setHands] = useState<DeckEntry[][]>([]);
   const [hideDeckList, setHideDeckList] = useState(false);
-  const [loadProgress, setLoadProgress] = useState<number>();
   const { errors, values, handleSubmit, handleChange, setFieldValue } =
     useFormik({
       initialValues: {
@@ -46,62 +38,39 @@ export function Component() {
         return result;
       },
       onSubmit: async ({ deck, drawCount }) => {
+        const cards = parseDeckList(deck);
+
+        // one lookup per distinct printing, however many copies the deck runs
+        const identifiers = [
+          ...new Map(
+            cards.map(({ name, set }): [string, CardIdentifier] => [
+              cardKey(name, set),
+              { name, set }
+            ])
+          ).values()
+        ];
+
         setLoading(true);
-        setLoadProgress(0);
         setHideDeckList(true);
 
-        let index = 0;
+        const cardInfo = await fetchCards(identifiers);
+
         const tempDeck: DeckEntry[] = [];
-        const cards = deck.split('\n').map((line) => line.trim().split(/\s+/));
 
-        for (const card of cards) {
-          const [rawCount, ...rest] = card;
-          let [set, ...names] = rest.reverse();
-          const setTest = parseInt(set, 10);
+        for (const { name, set, count } of cards) {
+          const info = cardInfo.get(cardKey(name, set));
 
-          // MTG Arena has set numbers at the end, handle that
-          if (!isNaN(setTest)) {
-            [set, ...names] = names;
-          }
-
-          const count = parseInt(rawCount, 10);
-
-          // ensure count is a valid number
-          if (isNaN(count)) {
-            continue;
-          }
-
-          // reassemble card name from remaining chunks
-          const name = names.reverse().join(' ');
-          let cardInfo: CardInfoResponse | undefined;
-
-          // fetch card info from cache or Scryfall API
-          setLoadProgress((index++ / cards.length) * 1e2);
-          if (cardInfoMap.current.has(`${name} ${set}`)) {
-            cardInfo = cardInfoMap.current.get(`${name} ${set}`);
-          } else {
-            try {
-              const cardInfoResponse = await fetch(
-                `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}&set=${encodeURIComponent(set.replace(/[()]/g, ''))}`
-              );
-              cardInfo =
-                (await cardInfoResponse.json()) as unknown as CardInfoResponse;
-
-              // cache Scryfall data
-              cardInfoMap.current.set(`${name} ${set}`, cardInfo);
-            } catch {
-              // no-op
-              console.error(`Failed to fetch card info for ${name}`);
-            }
+          if (!info) {
+            console.error(`Failed to fetch card info for ${name}`);
           }
 
           const newCard: DeckEntry = {
             name,
-            set,
+            set: set ?? '',
             id: 'throwaway',
-            image: cardInfo?.image_uris?.png ?? '',
-            color: cardInfo?.color_identity?.join?.('') ?? '',
-            type: cardInfo?.type_line ?? 'Unknown'
+            image: info?.image_uris?.png ?? '',
+            color: info?.color_identity?.join?.('') ?? '',
+            type: info?.type_line ?? 'Unknown'
           };
 
           for (let i = 0; i < count; i++) {
@@ -168,15 +137,6 @@ export function Component() {
               <Col className="text-center my-2" xs={12}>
                 <h3>Loading Card Data...</h3>
                 <FontAwesomeIcon icon={faSpinner} size="3x" spin />
-                <ProgressBar
-                  animated
-                  className="my-4"
-                  label={`${Math.round(loadProgress ?? 0)}%`}
-                  max={100}
-                  min={0}
-                  now={loadProgress}
-                  striped
-                />
               </Col>
             </Row>
           ) : hands.length ? (

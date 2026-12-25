@@ -7,9 +7,21 @@ export type DeckEntry = {
   type: string;
 };
 
+export type DeckLine = {
+  name: string;
+  set?: string;
+  count: number;
+};
+
+export type CardIdentifier = {
+  name: string;
+  set?: string;
+};
+
 export type CardInfoResponse = {
   id: string;
   name: string;
+  set?: string;
   highres_image: boolean;
   image_uris?: {
     small: string;
