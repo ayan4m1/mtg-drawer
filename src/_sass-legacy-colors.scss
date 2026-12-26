@@ -36,4 +36,24 @@
   @return color.adjust($color, $lightness: - $amount, $space: hsl);
 }
 
+// Dart Sass 2.x serializes mixed colors with fractional percentage channels
+// (e.g. `rgb(60.7843137255%, 67.6470588235%, 74.9019607843%)`). Bootstrap's
+// escape-svg() only escapes <, > and #, so those raw % signs end up as broken
+// escape sequences inside the inline SVG data URIs built from tint-color() /
+// shade-color() (--bs-form-switch-bg, --bs-accordion-btn-icon, ...). That both
+// breaks the fill colour in the browser and makes postcss-svgo fail to decode
+// the URI, which surfaces as an "SvgoParserError: Non-whitespace before first
+// tag" warning from css-minimizer-webpack-plugin. Round the channels back to
+// integers so the colour serializes as plain `rgb(r, g, b)`.
+@function mix($color1, $color2, $weight: 50%) {
+  $mixed: color.mix($color1, $color2, $weight, $method: rgb);
+
+  @return rgba(
+    math.round(color.channel($mixed, "red", $space: rgb)),
+    math.round(color.channel($mixed, "green", $space: rgb)),
+    math.round(color.channel($mixed, "blue", $space: rgb)),
+    color.channel($mixed, "alpha")
+  );
+}
+
 /* stylelint-enable scss/no-global-function-names */
