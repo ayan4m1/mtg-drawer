@@ -22,7 +22,7 @@ export function Component() {
     useFormik({
       initialValues: {
         deck: '',
-        drawCount: 1
+        drawCount: 100
       },
       validate: ({ deck, drawCount }) => {
         const result: FormikErrors<DrawPageForm> = {};
